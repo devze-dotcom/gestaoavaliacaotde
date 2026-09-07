@@ -1,0 +1,154 @@
+-- =========================================================
+-- TABELA: USERS
+-- =========================================================
+
+CREATE TABLE users (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    tipo VARCHAR(50) NOT NULL,
+    nome VARCHAR(255) NOT NULL,
+    senha VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE
+);
+
+
+-- =========================================================
+-- TABELA: CURSO
+-- =========================================================
+
+CREATE TABLE curso (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    descricao TEXT,
+    tipo VARCHAR(50) NOT NULL
+);
+
+
+-- =========================================================
+-- TABELA: DISCIPLINAS
+-- =========================================================
+
+CREATE TABLE disciplinas (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL UNIQUE,
+    turno VARCHAR(50) NOT NULL,
+    descricao TEXT
+);
+
+
+-- =========================================================
+-- TABELA: QUESTOES
+-- =========================================================
+
+CREATE TABLE questoes (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    tipo VARCHAR(50) NOT NULL,
+    nivel VARCHAR(50) NOT NULL,
+    descricao TEXT,
+    quantidade_opcoes INTEGER NOT NULL
+);
+
+
+-- =========================================================
+-- TABELA: AVALIACAO
+-- =========================================================
+
+CREATE TABLE avaliacao (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_disciplina BIGINT NOT NULL,
+    semestre INTEGER NOT NULL,
+    professor VARCHAR(255) NOT NULL,
+    data_criacao TIMESTAMP NOT NULL,
+    data_avaliacao TIMESTAMP NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
+
+    CONSTRAINT fk_avaliacao_disciplina
+        FOREIGN KEY (id_disciplina)
+        REFERENCES disciplinas(id)
+);
+
+
+-- =========================================================
+-- TABELA: MATRICULADO
+-- Relacionamento N:N entre USERS e CURSO
+-- =========================================================
+
+CREATE TABLE matriculado (
+    id_curso BIGINT NOT NULL,
+    id_users BIGINT NOT NULL,
+
+    PRIMARY KEY (id_curso, id_users),
+
+    CONSTRAINT fk_matriculado_curso
+        FOREIGN KEY (id_curso)
+        REFERENCES curso(id),
+
+    CONSTRAINT fk_matriculado_user
+        FOREIGN KEY (id_users)
+        REFERENCES users(id)
+);
+
+
+-- =========================================================
+-- TABELA: PERTENCE
+-- Relacionamento N:N entre DISCIPLINAS e CURSO
+-- =========================================================
+
+CREATE TABLE pertence (
+    id_disciplina BIGINT NOT NULL,
+    id_curso BIGINT NOT NULL,
+
+    PRIMARY KEY (id_disciplina, id_curso),
+
+    CONSTRAINT fk_pertence_disciplina
+        FOREIGN KEY (id_disciplina)
+        REFERENCES disciplinas(id),
+
+    CONSTRAINT fk_pertence_curso
+        FOREIGN KEY (id_curso)
+        REFERENCES curso(id)
+);
+
+
+-- =========================================================
+-- TABELA: POSSUI
+-- Relacionamento N:N entre AVALIACAO e QUESTOES
+-- =========================================================
+
+CREATE TABLE possui (
+    id_avaliacao BIGINT NOT NULL,
+    id_questoes BIGINT NOT NULL,
+
+    PRIMARY KEY (id_avaliacao, id_questoes),
+
+    CONSTRAINT fk_possui_avaliacao
+        FOREIGN KEY (id_avaliacao)
+        REFERENCES avaliacao(id),
+
+    CONSTRAINT fk_possui_questao
+        FOREIGN KEY (id_questoes)
+        REFERENCES questoes(id)
+);
+
+
+-- =========================================================
+-- INSERTS - USERS
+-- =========================================================
+
+INSERT INTO users (tipo, nome, senha, email)
+VALUES
+    ('ADMIN', 'Administrador', '123456', 'admin@projeto.com'),
+
+    ('PROFESSOR', 'Carlos Eduardo Silva',
+     '123456', 'carlos.silva@projeto.com'),
+
+    ('PROFESSOR', 'Mariana Oliveira Santos',
+     '123456', 'mariana.santos@projeto.com'),
+
+    ('ALUNO', 'João Pedro Almeida',
+     '123456', 'joao.almeida@projeto.com'),
+
+    ('ALUNO', 'Ana Clara Souza',
+     '123456', 'ana.souza@projeto.com'),
+
+    ('ALUNO', 'Lucas Gabriel Santos',
+     '123456', 'lucas.santos@projeto.com');
