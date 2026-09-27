@@ -1,5 +1,6 @@
 package com.tde.gestaoavaliacao.api.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -8,9 +9,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -18,7 +24,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "users")
-public class User implements Serializable {
+public class User implements Serializable, UserDetails {
 
     private static final long serialVersionUID = 1L;
 
@@ -38,13 +44,19 @@ public class User implements Serializable {
     @Column(name = "email", length = 255, nullable = false, unique = true)
     private String email;
 
+    @Column(name = "ativo", nullable = false)
+    private Boolean ativo = true;
+
+    @JsonIgnore
     @ManyToMany(mappedBy = "usuarios")
     private Set<Curso> cursos = new HashSet<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "user")
     private List<Avaliacao> avaliacoes = new ArrayList<>();
 
     public User() {
+        this.ativo = true;
     }
 
     public User(Long id, String tipo, String nome, String senha, String email) {
@@ -53,6 +65,16 @@ public class User implements Serializable {
         this.nome = nome;
         this.senha = senha;
         this.email = email;
+        this.ativo = true;
+    }
+
+    public User(Long id, String tipo, String nome, String senha, String email, Boolean ativo) {
+        this.id = id;
+        this.tipo = tipo;
+        this.nome = nome;
+        this.senha = senha;
+        this.email = email;
+        this.ativo = (ativo != null) ? ativo : true;
     }
 
     public Long getId() {
@@ -95,6 +117,14 @@ public class User implements Serializable {
         this.email = email;
     }
 
+    public Boolean getAtivo() {
+        return ativo;
+    }
+
+    public void setAtivo(Boolean ativo) {
+        this.ativo = ativo;
+    }
+
     public Set<Curso> getCursos() {
         return cursos;
     }
@@ -109,6 +139,47 @@ public class User implements Serializable {
 
     public void setAvaliacoes(List<Avaliacao> avaliacoes) {
         this.avaliacoes = avaliacoes;
+    }
+
+    // Métodos da interface UserDetails do Spring Security
+
+    @JsonIgnore
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (this.tipo == null || this.tipo.isBlank()) {
+            return Collections.emptyList();
+        }
+        return List.of(new SimpleGrantedAuthority("ROLE_" + this.tipo.toUpperCase()));
+    }
+
+    @Override
+    public String getPassword() {
+        return this.senha;
+    }
+
+    @Override
+    public String getUsername() {
+        return this.email;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return this.ativo != null && this.ativo;
     }
 
     @Override
@@ -131,6 +202,7 @@ public class User implements Serializable {
                 ", tipo='" + tipo + '\'' +
                 ", nome='" + nome + '\'' +
                 ", email='" + email + '\'' +
+                ", ativo=" + ativo +
                 '}';
     }
 }
