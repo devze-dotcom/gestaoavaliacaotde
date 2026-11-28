@@ -1,18 +1,19 @@
 package com.tde.gestaoavaliacao.api.repository;
 
 import com.tde.gestaoavaliacao.api.model.Disciplina;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface DisciplinaRepository extends JpaRepository<Disciplina, Long> {
 
-    Optional<Disciplina> findByNome(String nome);
+    Page<Disciplina> findByCursoId(Long cursoId, Pageable pageable);
 
-    boolean existsByNome(String nome);
+    boolean existsByCursoId(Long cursoId);
 
-    List<Disciplina> findByTurno(String turno);
+    boolean existsByNomeIgnoreCaseAndCursoId(String nome, Long cursoId);
+
+    boolean existsByNomeIgnoreCaseAndCursoIdAndIdNot(String nome, Long cursoId, Long id);
 }

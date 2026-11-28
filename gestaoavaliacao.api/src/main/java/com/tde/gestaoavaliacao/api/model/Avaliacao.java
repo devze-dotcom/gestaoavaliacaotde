@@ -1,28 +1,30 @@
 package com.tde.gestaoavaliacao.api.model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 @Entity
-@Table(name = "avaliacao")
+@Table(name = "avaliacoes")
 public class Avaliacao implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -32,52 +34,47 @@ public class Avaliacao implements Serializable {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_curso", nullable = false)
+    private Curso curso;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_disciplina", nullable = false)
     private Disciplina disciplina;
 
-    @Column(name = "semestre", nullable = false)
-    private Integer semestre;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_autor", nullable = false)
+    private User autor;
 
-    @Column(name = "professor", length = 255, nullable = false)
-    private String professor;
+    @Column(name = "semestre", length = 50, nullable = false)
+    private String semestre;
 
-    @Column(name = "data_criacao", nullable = false)
-    private LocalDateTime dataCriacao;
+    @Column(name = "docente", length = 255, nullable = false)
+    private String docente;
 
     @Column(name = "data_avaliacao", nullable = false)
-    private LocalDateTime dataAvaliacao;
+    private LocalDate dataAvaliacao;
 
-    @Column(name = "tipo", length = 50, nullable = false)
-    private String tipo;
+    @Column(name = "data_elaboracao", nullable = false)
+    private LocalDateTime dataElaboracao;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_users")
-    private User user;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo", length = 60, nullable = false)
+    private TipoAvaliacao tipo;
 
-    @ManyToMany
-    @JoinTable(
-        name = "possui",
-        joinColumns = @JoinColumn(name = "id_avaliacao"),
-        inverseJoinColumns = @JoinColumn(name = "id_questoes")
-    )
-    private Set<Questao> questoes = new HashSet<>();
+    @Column(name = "valor_avaliacao", precision = 10, scale = 2, nullable = false)
+    private BigDecimal valorAvaliacao;
 
-    @OneToMany(mappedBy = "avaliacao")
-    private List<Curso> cursos = new ArrayList<>();
+    @Column(name = "qtd_questoes_multipla_escolha", nullable = false)
+    private Integer quantidadeQuestoesMultiplaEscolha;
+
+    @Column(name = "qtd_questoes_abertas", nullable = false)
+    private Integer quantidadeQuestoesAbertas;
+
+    @OneToMany(mappedBy = "avaliacao", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("ordem ASC, id ASC")
+    private List<AvaliacaoQuestao> questoesAssociadas = new ArrayList<>();
 
     public Avaliacao() {
-    }
-
-    public Avaliacao(Long id, Disciplina disciplina, Integer semestre, String professor,
-                     LocalDateTime dataCriacao, LocalDateTime dataAvaliacao, String tipo, User user) {
-        this.id = id;
-        this.disciplina = disciplina;
-        this.semestre = semestre;
-        this.professor = professor;
-        this.dataCriacao = dataCriacao;
-        this.dataAvaliacao = dataAvaliacao;
-        this.tipo = tipo;
-        this.user = user;
     }
 
     public Long getId() {
@@ -88,6 +85,14 @@ public class Avaliacao implements Serializable {
         this.id = id;
     }
 
+    public Curso getCurso() {
+        return curso;
+    }
+
+    public void setCurso(Curso curso) {
+        this.curso = curso;
+    }
+
     public Disciplina getDisciplina() {
         return disciplina;
     }
@@ -96,68 +101,84 @@ public class Avaliacao implements Serializable {
         this.disciplina = disciplina;
     }
 
-    public Integer getSemestre() {
+    public User getAutor() {
+        return autor;
+    }
+
+    public void setAutor(User autor) {
+        this.autor = autor;
+    }
+
+    public String getSemestre() {
         return semestre;
     }
 
-    public void setSemestre(Integer semestre) {
+    public void setSemestre(String semestre) {
         this.semestre = semestre;
     }
 
-    public String getProfessor() {
-        return professor;
+    public String getDocente() {
+        return docente;
     }
 
-    public void setProfessor(String professor) {
-        this.professor = professor;
+    public void setDocente(String docente) {
+        this.docente = docente;
     }
 
-    public LocalDateTime getDataCriacao() {
-        return dataCriacao;
-    }
-
-    public void setDataCriacao(LocalDateTime dataCriacao) {
-        this.dataCriacao = dataCriacao;
-    }
-
-    public LocalDateTime getDataAvaliacao() {
+    public LocalDate getDataAvaliacao() {
         return dataAvaliacao;
     }
 
-    public void setDataAvaliacao(LocalDateTime dataAvaliacao) {
+    public void setDataAvaliacao(LocalDate dataAvaliacao) {
         this.dataAvaliacao = dataAvaliacao;
     }
 
-    public String getTipo() {
+    public LocalDateTime getDataElaboracao() {
+        return dataElaboracao;
+    }
+
+    public void setDataElaboracao(LocalDateTime dataElaboracao) {
+        this.dataElaboracao = dataElaboracao;
+    }
+
+    public TipoAvaliacao getTipo() {
         return tipo;
     }
 
-    public void setTipo(String tipo) {
+    public void setTipo(TipoAvaliacao tipo) {
         this.tipo = tipo;
     }
 
-    public User getUser() {
-        return user;
+    public BigDecimal getValorAvaliacao() {
+        return valorAvaliacao;
     }
 
-    public void setUser(User user) {
-        this.user = user;
+    public void setValorAvaliacao(BigDecimal valorAvaliacao) {
+        this.valorAvaliacao = valorAvaliacao;
     }
 
-    public Set<Questao> getQuestoes() {
-        return questoes;
+    public Integer getQuantidadeQuestoesMultiplaEscolha() {
+        return quantidadeQuestoesMultiplaEscolha;
     }
 
-    public void setQuestoes(Set<Questao> questoes) {
-        this.questoes = questoes;
+    public void setQuantidadeQuestoesMultiplaEscolha(Integer quantidadeQuestoesMultiplaEscolha) {
+        this.quantidadeQuestoesMultiplaEscolha = quantidadeQuestoesMultiplaEscolha;
     }
 
-    public List<Curso> getCursos() {
-        return cursos;
+    public Integer getQuantidadeQuestoesAbertas() {
+        return quantidadeQuestoesAbertas;
     }
 
-    public void setCursos(List<Curso> cursos) {
-        this.cursos = cursos;
+    public void setQuantidadeQuestoesAbertas(Integer quantidadeQuestoesAbertas) {
+        this.quantidadeQuestoesAbertas = quantidadeQuestoesAbertas;
+    }
+
+    public List<AvaliacaoQuestao> getQuestoesAssociadas() {
+        return questoesAssociadas;
+    }
+
+    public void setQuestoesAssociadas(List<AvaliacaoQuestao> questoesAssociadas) {
+        this.questoesAssociadas = questoesAssociadas;
     }
 
     @Override
@@ -171,17 +192,5 @@ public class Avaliacao implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hashCode(id);
-    }
-
-    @Override
-    public String toString() {
-        return "Avaliacao{" +
-                "id=" + id +
-                ", semestre=" + semestre +
-                ", professor='" + professor + '\'' +
-                ", dataCriacao=" + dataCriacao +
-                ", dataAvaliacao=" + dataAvaliacao +
-                ", tipo='" + tipo + '\'' +
-                '}';
     }
 }

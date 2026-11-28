@@ -2,23 +2,24 @@ package com.tde.gestaoavaliacao.api.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 @Entity
-@Table(name = "curso")
+@Table(name = "cursos")
 public class Curso implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -27,44 +28,30 @@ public class Curso implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "nome", length = 255, nullable = false)
+    @Column(name = "nome", length = 255, nullable = false, unique = true)
     private String nome;
 
     @Column(name = "descricao", columnDefinition = "TEXT")
     private String descricao;
 
-    @Column(name = "tipo", length = 50, nullable = false)
-    private String tipo;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "formato_aula", length = 50, nullable = false)
+    private FormatoAula formatoAula;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_avaliacao")
-    private Avaliacao avaliacao;
+    @OneToMany(mappedBy = "curso")
+    private List<Disciplina> disciplinas = new ArrayList<>();
 
-    @ManyToMany
-    @JoinTable(
-        name = "matriculado",
-        joinColumns = @JoinColumn(name = "id_curso"),
-        inverseJoinColumns = @JoinColumn(name = "id_users")
-    )
+    @ManyToMany(mappedBy = "cursos")
     private Set<User> usuarios = new HashSet<>();
-
-    @ManyToMany
-    @JoinTable(
-        name = "pertence",
-        joinColumns = @JoinColumn(name = "id_curso"),
-        inverseJoinColumns = @JoinColumn(name = "id_disciplina")
-    )
-    private Set<Disciplina> disciplinas = new HashSet<>();
 
     public Curso() {
     }
 
-    public Curso(Long id, String nome, String descricao, String tipo, Avaliacao avaliacao) {
+    public Curso(Long id, String nome, String descricao, FormatoAula formatoAula) {
         this.id = id;
         this.nome = nome;
         this.descricao = descricao;
-        this.tipo = tipo;
-        this.avaliacao = avaliacao;
+        this.formatoAula = formatoAula;
     }
 
     public Long getId() {
@@ -91,20 +78,20 @@ public class Curso implements Serializable {
         this.descricao = descricao;
     }
 
-    public String getTipo() {
-        return tipo;
+    public FormatoAula getFormatoAula() {
+        return formatoAula;
     }
 
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
+    public void setFormatoAula(FormatoAula formatoAula) {
+        this.formatoAula = formatoAula;
     }
 
-    public Avaliacao getAvaliacao() {
-        return avaliacao;
+    public List<Disciplina> getDisciplinas() {
+        return disciplinas;
     }
 
-    public void setAvaliacao(Avaliacao avaliacao) {
-        this.avaliacao = avaliacao;
+    public void setDisciplinas(List<Disciplina> disciplinas) {
+        this.disciplinas = disciplinas;
     }
 
     public Set<User> getUsuarios() {
@@ -113,14 +100,6 @@ public class Curso implements Serializable {
 
     public void setUsuarios(Set<User> usuarios) {
         this.usuarios = usuarios;
-    }
-
-    public Set<Disciplina> getDisciplinas() {
-        return disciplinas;
-    }
-
-    public void setDisciplinas(Set<Disciplina> disciplinas) {
-        this.disciplinas = disciplinas;
     }
 
     @Override
@@ -134,15 +113,5 @@ public class Curso implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hashCode(id);
-    }
-
-    @Override
-    public String toString() {
-        return "Curso{" +
-                "id=" + id +
-                ", nome='" + nome + '\'' +
-                ", tipo='" + tipo + '\'' +
-                ", descricao='" + descricao + '\'' +
-                '}';
     }
 }

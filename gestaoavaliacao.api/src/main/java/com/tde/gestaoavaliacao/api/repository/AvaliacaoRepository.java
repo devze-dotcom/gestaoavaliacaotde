@@ -1,19 +1,23 @@
 package com.tde.gestaoavaliacao.api.repository;
 
 import com.tde.gestaoavaliacao.api.model.Avaliacao;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 @Repository
 public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
 
-    List<Avaliacao> findByDisciplinaId(Long disciplinaId);
+    Page<Avaliacao> findByDisciplinaId(Long disciplinaId, Pageable pageable);
 
-    List<Avaliacao> findByUserId(Long userId);
+    Page<Avaliacao> findByAutorId(Long autorId, Pageable pageable);
 
-    List<Avaliacao> findBySemestre(Integer semestre);
+    Page<Avaliacao> findByDisciplinaIdAndAutorId(Long disciplinaId, Long autorId, Pageable pageable);
 
-    List<Avaliacao> findByTipo(String tipo);
+    boolean existsByCursoId(Long cursoId);
+
+    boolean existsByDisciplinaId(Long disciplinaId);
+
+    boolean existsByAutorId(Long autorId);
 }

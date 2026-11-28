@@ -1,5 +1,29 @@
 spring:
+  application:
+    name: gestaoavaliacao-api
+  config:
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
   datasource:
-    url: jdbc:postgresql://localhost:5433/gestaoavaliacao
-    username: admin
-    password: admin
+    url: "${DB_URL}${DB_NAME};DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE"
+    driver-class-name: org.h2.Driver
+    username: "${DB_USER}"
+    password: "${DB_PASSWORD}"
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+api:
+  security:
+    token:
+      secret: "${JWT_SECRET}"
+      expiration: ${JWT_EXPIRATION}
+    default-reset-password: "${DEFAULT_RESET_PASSWORD}"

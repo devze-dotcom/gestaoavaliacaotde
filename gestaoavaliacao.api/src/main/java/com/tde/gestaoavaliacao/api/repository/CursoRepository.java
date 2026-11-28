@@ -4,12 +4,10 @@ import com.tde.gestaoavaliacao.api.model.Curso;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-
 @Repository
 public interface CursoRepository extends JpaRepository<Curso, Long> {
 
-    List<Curso> findByNomeContainingIgnoreCase(String nome);
+    boolean existsByNomeIgnoreCase(String nome);
 
-    List<Curso> findByTipo(String tipo);
+    boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id);
 }

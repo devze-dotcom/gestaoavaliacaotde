@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>Avaliação - Layout Compacto</title>
+    <style>
+        @page { size: A4; margin: 14mm 14mm; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; color: #111827; line-height: 1.3; }
+        .top-bar { border-bottom: 2px solid #111827; padding-bottom: 6px; margin-bottom: 10px; }
+        .top-bar h2 { margin: 0; font-size: 12pt; text-transform: uppercase; }
+        .meta-line { font-size: 9pt; margin-top: 4px; color: #374151; }
+        .student-bar { border: 1px solid #9ca3af; padding: 5px 8px; margin-bottom: 12px; font-size: 9pt; }
+        .q-item { margin-bottom: 11px; page-break-inside: avoid; }
+        .q-head { font-weight: bold; }
+        .opt { margin-left: 12px; font-size: 9pt; }
+        .compact-line { border-bottom: 1px solid #d1d5db; height: 16px; }
+        .foot { margin-top: 16px; font-size: 8pt; color: #6b7280; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <h2>UNIFAN — <span th:text="${disciplinaNome}">Disciplina</span> [<span th:text="${tipoAvaliacao}">AV2</span>]</h2>
+        <div class="meta-line">
+            <strong>Curso:</strong> <span th:text="${cursoNome}">Curso</span> |
+            <strong>Semestre:</strong> <span th:text="${semestre}">2026.2</span> |
+            <strong>Docente:</strong> <span th:text="${docente}">Docente</span> |
+            <strong>Data:</strong> <span th:text="${dataAvaliacaoFormatada}">01/12/2026</span> |
+            <strong>Valor:</strong> <span th:text="${valorTotal}">10.0</span> pts
+        </div>
+    </div>
+
+    <div class="student-bar">
+        <strong>Aluno(a):</strong> _________________________________________________ &#160; <strong>Matrícula:</strong> _______________ &#160; <strong>Nota:</strong> ______
+    </div>
+
+    <div th:each="q : ${questoes}" class="q-item">
+        <div>
+            <span class="q-head" th:text="${q.numero} + '. [' + ${q.valor} + ' pt] '">1. [2.0 pt] </span>
+            <span th:text="${q.descricao}">Descrição</span>
+        </div>
+        <div th:if="${q.multiplaEscolha}">
+            <div th:each="op : ${q.opcoes}" class="opt">
+                [ &#160; ] <span th:text="${op.letra} + ') ' + ${op.texto}">a) Opção</span>
+            </div>
+        </div>
+        <div th:if="${!q.multiplaEscolha}">
+            <div class="compact-line"></div>
+            <div class="compact-line"></div>
+            <div class="compact-line"></div>
+        </div>
+    </div>
+
+    <div class="foot">
+        Gerado com <span th:text="${template.nome}">Template Compacto</span>
+    </div>
+</body>
+</html>

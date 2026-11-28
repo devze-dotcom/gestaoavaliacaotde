@@ -4,7 +4,6 @@ import com.tde.gestaoavaliacao.api.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -14,5 +13,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
-    List<User> findByTipo(String tipo);
+    boolean existsByEmailAndIdNot(String email, Long id);
+
+    boolean existsByCursosId(Long cursoId);
+
+    boolean existsByDisciplinasId(Long disciplinaId);
+
+    boolean existsByIdAndDisciplinasId(Long userId, Long disciplinaId);
 }

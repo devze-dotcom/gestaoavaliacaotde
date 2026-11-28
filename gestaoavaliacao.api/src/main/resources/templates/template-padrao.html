@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>Avaliação - Padrão Institucional</title>
+    <style>
+        @page { size: A4; margin: 20mm 18mm; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 11pt; color: #1a1a1a; line-height: 1.45; }
+        .header-box { border: 2px solid #0d3b66; padding: 12px 16px; margin-bottom: 16px; background-color: #f8fafc; }
+        .inst-title { text-align: center; font-size: 14pt; font-weight: bold; color: #0d3b66; margin: 0 0 4px 0; }
+        .inst-sub { text-align: center; font-size: 10pt; color: #334155; margin: 0 0 10px 0; }
+        table.meta { width: 100%; border-collapse: collapse; font-size: 10pt; }
+        table.meta td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+        .label { font-weight: bold; color: #0d3b66; }
+        .student-line { margin-top: 10px; border: 1px solid #cbd5e1; padding: 8px; font-size: 10pt; }
+        .instructions { background-color: #f1f5f9; border-left: 4px solid #0d3b66; padding: 8px 12px; font-size: 9.5pt; margin-bottom: 18px; }
+        .question-block { margin-bottom: 18px; page-break-inside: avoid; }
+        .question-title { font-weight: bold; color: #0f172a; margin-bottom: 6px; }
+        .score-badge { font-weight: normal; font-size: 9.5pt; color: #475569; }
+        .option-item { margin: 4px 0 4px 16px; }
+        .answer-lines { margin-top: 10px; }
+        .line { border-bottom: 1px dashed #94a3b8; height: 22px; width: 100%; }
+        .footer { margin-top: 24px; border-top: 1px solid #cbd5e1; padding-top: 6px; font-size: 8.5pt; color: #64748b; text-align: right; }
+    </style>
+</head>
+<body>
+    <div class="header-box">
+        <p class="inst-title">CENTRO UNIVERSITÁRIO NOBRE – UNIFAN</p>
+        <p class="inst-sub">INSTRUMENTO AVALIATIVO OFICIAL — <span th:text="${tipoAvaliacao}">AV2</span></p>
+        <table class="meta">
+            <tr>
+                <td colspan="2"><span class="label">Curso:</span> <span th:text="${cursoNome}">Engenharia de Software</span></td>
+                <td><span class="label">Semestre:</span> <span th:text="${semestre}">2026.2</span></td>
+            </tr>
+            <tr>
+                <td colspan="2"><span class="label">Disciplina:</span> <span th:text="${disciplinaNome}">Programação Backend</span></td>
+                <td><span class="label">Data:</span> <span th:text="${dataAvaliacaoFormatada}">01/12/2026</span></td>
+            </tr>
+            <tr>
+                <td colspan="2"><span class="label">Docente:</span> <span th:text="${docente}">Prof. Thiago Mariano</span></td>
+                <td><span class="label">Valor Total:</span> <span th:text="${valorTotal}">10.00</span> pts</td>
+            </tr>
+        </table>
+        <div class="student-line">
+            <span class="label">Discente:</span> _______________________________________________________
+            &#160;&#160;<span class="label">Nota:</span> __________
+        </div>
+    </div>
+
+    <div class="instructions">
+        <strong>Instruções Gerais:</strong> Leia atentamente cada questão antes de responder. Questões de múltipla escolha possuem apenas uma alternativa correta. Utilize caneta esferográfica azul ou preta.
+    </div>
+
+    <div th:each="q : ${questoes}" class="question-block">
+        <div class="question-title">
+            Questão <span th:text="${q.numero}">1</span>
+            <span class="score-badge">(<span th:text="${q.valor}">2.50</span> pontos)</span> —
+            <span th:text="${q.descricao}" style="font-weight: normal;">Enunciado da questão</span>
+        </div>
+
+        <div th:if="${q.multiplaEscolha}">
+            <div th:each="op : ${q.opcoes}" class="option-item">
+                ( &#160; ) <strong th:text="${op.letra} + ')'">a)</strong> <span th:text="${op.texto}">Texto da opção</span>
+            </div>
+        </div>
+
+        <div th:if="${!q.multiplaEscolha}" class="answer-lines">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Modelo aplicado: <span th:text="${template.nome}">Template Padrão</span> (<span th:text="${template.nomeArquivo}">template-padrao.html</span>) | Elaborado em <span th:text="${dataElaboracaoFormatada}">28/11/2026</span>
+    </div>
+</body>
+</html>

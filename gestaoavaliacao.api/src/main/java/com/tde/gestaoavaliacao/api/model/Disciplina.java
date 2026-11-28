@@ -2,17 +2,19 @@ package com.tde.gestaoavaliacao.api.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -26,29 +28,36 @@ public class Disciplina implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "nome", length = 255, nullable = false, unique = true)
+    @Column(name = "nome", length = 255, nullable = false)
     private String nome;
-
-    @Column(name = "turno", length = 50, nullable = false)
-    private String turno;
 
     @Column(name = "descricao", columnDefinition = "TEXT")
     private String descricao;
 
-    @ManyToMany(mappedBy = "disciplinas")
-    private Set<Curso> cursos = new HashSet<>();
+    @Column(name = "carga_horaria", nullable = false)
+    private Integer cargaHoraria;
 
-    @OneToMany(mappedBy = "disciplina")
-    private List<Avaliacao> avaliacoes = new ArrayList<>();
+    @Enumerated(EnumType.STRING)
+    @Column(name = "turno", length = 50, nullable = false)
+    private TurnoDisciplina turno;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_curso", nullable = false)
+    private Curso curso;
+
+    @ManyToMany(mappedBy = "disciplinas")
+    private Set<User> usuarios = new HashSet<>();
 
     public Disciplina() {
     }
 
-    public Disciplina(Long id, String nome, String turno, String descricao) {
+    public Disciplina(Long id, String nome, String descricao, Integer cargaHoraria, TurnoDisciplina turno, Curso curso) {
         this.id = id;
         this.nome = nome;
-        this.turno = turno;
         this.descricao = descricao;
+        this.cargaHoraria = cargaHoraria;
+        this.turno = turno;
+        this.curso = curso;
     }
 
     public Long getId() {
@@ -67,14 +76,6 @@ public class Disciplina implements Serializable {
         this.nome = nome;
     }
 
-    public String getTurno() {
-        return turno;
-    }
-
-    public void setTurno(String turno) {
-        this.turno = turno;
-    }
-
     public String getDescricao() {
         return descricao;
     }
@@ -83,20 +84,36 @@ public class Disciplina implements Serializable {
         this.descricao = descricao;
     }
 
-    public Set<Curso> getCursos() {
-        return cursos;
+    public Integer getCargaHoraria() {
+        return cargaHoraria;
     }
 
-    public void setCursos(Set<Curso> cursos) {
-        this.cursos = cursos;
+    public void setCargaHoraria(Integer cargaHoraria) {
+        this.cargaHoraria = cargaHoraria;
     }
 
-    public List<Avaliacao> getAvaliacoes() {
-        return avaliacoes;
+    public TurnoDisciplina getTurno() {
+        return turno;
     }
 
-    public void setAvaliacoes(List<Avaliacao> avaliacoes) {
-        this.avaliacoes = avaliacoes;
+    public void setTurno(TurnoDisciplina turno) {
+        this.turno = turno;
+    }
+
+    public Curso getCurso() {
+        return curso;
+    }
+
+    public void setCurso(Curso curso) {
+        this.curso = curso;
+    }
+
+    public Set<User> getUsuarios() {
+        return usuarios;
+    }
+
+    public void setUsuarios(Set<User> usuarios) {
+        this.usuarios = usuarios;
     }
 
     @Override
@@ -110,15 +127,5 @@ public class Disciplina implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hashCode(id);
-    }
-
-    @Override
-    public String toString() {
-        return "Disciplina{" +
-                "id=" + id +
-                ", nome='" + nome + '\'' +
-                ", turno='" + turno + '\'' +
-                ", descricao='" + descricao + '\'' +
-                '}';
     }
 }

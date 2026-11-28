@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>Avaliação - Layout Acadêmico Formal</title>
+    <style>
+        @page { size: A4; margin: 22mm 20mm; }
+        body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; color: #000000; line-height: 1.5; }
+        .title-center { text-align: center; border-bottom: 3px double #000000; padding-bottom: 10px; margin-bottom: 14px; }
+        .title-center h1 { font-size: 15pt; margin: 0; letter-spacing: 0.5px; }
+        .title-center h3 { font-size: 11pt; margin: 4px 0 0 0; font-weight: normal; }
+        table.header-grid { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 10.5pt; }
+        table.header-grid td { border: 1px solid #000000; padding: 6px 10px; }
+        .q-container { margin-bottom: 20px; page-break-inside: avoid; }
+        .q-num { font-weight: bold; text-decoration: underline; }
+        .opt-row { margin: 5px 0 5px 20px; }
+        .box-answer { border: 1px solid #555555; height: 85px; margin-top: 8px; padding: 4px; }
+        .signature { margin-top: 30px; text-align: center; font-size: 10pt; }
+    </style>
+</head>
+<body>
+    <div class="title-center">
+        <h1>CENTRO UNIVERSITÁRIO NOBRE — UNIFAN</h1>
+        <h3>AVALIAÇÃO ACADÊMICA — <strong th:text="${tipoAvaliacao}">AV2</strong></h3>
+    </div>
+
+    <table class="header-grid">
+        <tr>
+            <td><strong>Curso:</strong> <span th:text="${cursoNome}">Curso</span></td>
+            <td><strong>Semestre Letivo:</strong> <span th:text="${semestre}">2026.2</span></td>
+        </tr>
+        <tr>
+            <td><strong>Componente Curricular:</strong> <span th:text="${disciplinaNome}">Disciplina</span></td>
+            <td><strong>Data da Aplicação:</strong> <span th:text="${dataAvaliacaoFormatada}">01/12/2026</span></td>
+        </tr>
+        <tr>
+            <td><strong>Professor(a) Responsável:</strong> <span th:text="${docente}">Docente</span></td>
+            <td><strong>Pontuação Máxima:</strong> <span th:text="${valorTotal}">10.00</span> pontos</td>
+        </tr>
+        <tr>
+            <td colspan="2"><strong>Nome Completo do(a) Estudante:</strong> ________________________________________________</td>
+        </tr>
+    </table>
+
+    <div th:each="q : ${questoes}" class="q-container">
+        <p>
+            <span class="q-num">QUESTÃO <span th:text="${q.numero}">1</span></span>
+            (Valor: <span th:text="${q.valor}">2.50</span> pts):
+            <span th:text="${q.descricao}">Texto da questão</span>
+        </p>
+
+        <div th:if="${q.multiplaEscolha}">
+            <div th:each="op : ${q.opcoes}" class="opt-row">
+                ( &#160; ) <span th:text="${op.letra} + ') ' + ${op.texto}">a) Alternativa</span>
+            </div>
+        </div>
+
+        <div th:if="${!q.multiplaEscolha}">
+            <div class="box-answer"></div>
+        </div>
+    </div>
+
+    <div class="signature">
+        ____________________________________________________<br />
+        Assinatura do(a) Estudante — Template: <span th:text="${template.nome}">Template Formal</span>
+    </div>
+</body>
+</html>
