@@ -117,6 +117,18 @@ mvnw.cmd spring-boot:run
 
 A aplicação subirá em **`http://localhost:8080`**.
 
+### 4. Iniciar o Frontend em Angular (`gestaoavaliacao.web`)
+
+Em um segundo terminal, na raiz do projeto:
+
+```bash
+cd gestaoavaliacao.web
+npm install
+npm start
+```
+
+O portal web ficará disponível em **`http://localhost:4200`**, já integrado à API em `http://localhost:8080`.
+
 ---
 
 ## Acessos Rápidos (Swagger UI, H2 Console e Seed Inicial)

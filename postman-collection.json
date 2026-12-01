@@ -1,0 +1,5508 @@
+{
+  "info": {
+    "_postman_id": "f7dfd070-2667-4b4b-af38-cb31a6d4f8d0",
+    "name": "Sistema de Gestão de Avaliações — UNIFAN (AV2)",
+    "description": "Coleção Postman v2.1 completa e funcional baseada na implementação real da API Spring Boot (`gestaoavaliacao.api`).\n\n### Como usar\n1. Inicie a API em `http://localhost:8080` (`cd gestaoavaliacao.api && ./mvnw spring-boot:run`).\n2. Execute a pasta **`01 - Auth`** para capturar automaticamente `adminToken`, `autorToken`, `autor2Token` e `token`.\n3. Você pode executar **qualquer requisição individualmente**, rodar as pastas **`01` a `09` em sequência no Collection Runner**, ou executar diretamente a pasta **`08 - Fluxo Completo E2E (18 Passos)`**.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "autorToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "usuarioToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "autor2Token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "autorId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "autor2Id",
+      "value": "3",
+      "type": "string"
+    },
+    {
+      "key": "usuarioId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "usuarioId2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "usuarioEmail",
+      "value": "autor@unifan.edu.br",
+      "type": "string"
+    },
+    {
+      "key": "cursoId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "cursoExclusaoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "disciplinaId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "disciplinaExclusaoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "questaoId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "questaoAbertaId",
+      "value": "3",
+      "type": "string"
+    },
+    {
+      "key": "questaoMultiplaEscolhaId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "questaoExclusaoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "avaliacaoId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "avaliacaoExclusaoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "templateId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "templateExclusaoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "page",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "size",
+      "value": "10",
+      "type": "string"
+    },
+    {
+      "key": "sort",
+      "value": "id,asc",
+      "type": "string"
+    },
+    {
+      "key": "runTag",
+      "value": "2026",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Auth",
+      "description": "Endpoints públicos de autenticação (`/auth/login`).\n\nO `DataInitializer` pré-carrega três contas no banco H2 em memória:\n- **ADMIN**: `admin@unifan.edu.br` / `123456`\n- **AUTOR 1**: `autor@unifan.edu.br` / `123456` (Curso 1 / Disciplina 1 / Avaliação 1)\n- **AUTOR 2**: `mariana@unifan.edu.br` / `123456` (Curso 2 / Disciplina 2)",
+      "item": [
+        {
+          "name": "Login ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "28343f6c-aad2-4b59-86c6-16bf810e9c77",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK no login ADMIN\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Retorna token JWT e perfil ADMIN\", function () {",
+                  "    pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(json.tipoToken).to.eql(\"Bearer\");",
+                  "    pm.expect(json.tipo).to.eql(\"ADMIN\");",
+                  "});",
+                  "if (json.token) {",
+                  "    pm.collectionVariables.set(\"adminToken\", json.token);",
+                  "    pm.collectionVariables.set(\"token\", json.token);",
+                  "}",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set(\"adminId\", String(json.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Autentica o administrador padrão e salva automaticamente `adminToken`, `token` e `adminId`.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@unifan.edu.br\",\n  \"senha\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login AUTOR (Prof. Thiago)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "6e3097f9-2cf9-494a-afe5-c79317f06281",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK no login AUTOR\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Retorna token JWT e perfil AUTOR\", function () {",
+                  "    pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(json.tipoToken).to.eql(\"Bearer\");",
+                  "    pm.expect(json.tipo).to.eql(\"AUTOR\");",
+                  "});",
+                  "if (json.token) {",
+                  "    pm.collectionVariables.set(\"autorToken\", json.token);",
+                  "    pm.collectionVariables.set(\"token\", json.token);",
+                  "}",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set(\"autorId\", String(json.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Autentica o docente autor padrão (`autor@unifan.edu.br`) e salva `autorToken`, `token` e `autorId`.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"autor@unifan.edu.br\",\n  \"senha\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login AUTOR 2 (Profa. Mariana)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "83fa4a79-96ba-402b-9e69-d6e399dc0c6a",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK no login AUTOR 2\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "    pm.collectionVariables.set(\"autor2Token\", json.token);",
+                  "}",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set(\"autor2Id\", String(json.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Autentica a segunda autora do seed inicial (`mariana@unifan.edu.br`, vinculada apenas à disciplina 2) e salva `autor2Token` e `autor2Id` para testes cruzados de permissão.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mariana@unifan.edu.br\",\n  \"senha\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Usuários",
+      "description": "Gestão completa de usuários (`/usuarios`).\n\nRegras reais do `UserService`:\n- `GET /usuarios`, `POST /usuarios`, `PATCH /resetar-senha`, `DELETE /usuarios/{id}` e vínculos de cursos/disciplinas exigem **ADMIN**.\n- `PUT /usuarios/{id}` e `PATCH /usuarios/{id}/redefinir-senha` são permitidos **exclusivamente ao próprio usuário**.\n- `DELETE /usuarios/{id}` bloqueia auto-exclusão e bloqueia usuários que já criaram questões ou avaliações.",
+      "item": [
+        {
+          "name": "Listar usuários (Paginado - ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a1e7eac6-1ab0-4722-9dce-eb1a1f9b8bd0",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Estrutura PageResponseDTO válida\", function () {",
+                  "    pm.expect(json.content).to.be.an(\"array\").that.is.not.empty;",
+                  "    pm.expect(json).to.have.property(\"totalElements\");",
+                  "    pm.expect(json).to.have.property(\"totalPages\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Lista todos os usuários com paginação em disco (`page`, `size`, `sort`). Permissão: `ADMIN`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Meu usuário (/usuarios/me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "8f029770-1d48-447f-a98b-11970c2bf2af",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Retorna dados do usuário logado\", function () {",
+                  "    pm.expect(json.id).to.be.a(\"number\");",
+                  "    pm.expect(json.email).to.be.a(\"string\");",
+                  "    pm.expect(json.cursos).to.be.an(\"array\");",
+                  "    pm.expect(json.disciplinas).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "me"
+              ]
+            },
+            "description": "Retorna os dados cadastrais e vínculos do usuário autenticado pelo token `{{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar usuário AUTOR (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "2c8617e2-7fb1-4ef9-802c-c22c51b7b05b",
+                "type": "text/javascript",
+                "exec": [
+                  "// Gera um sufixo numérico único para evitar conflito de nomes/e-mails em execuções repetidas",
+                  "const tag = String(Math.floor(10000 + Math.random() * 90000));",
+                  "pm.collectionVariables.set(\"runTag\", tag);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "d4f402b2-94bf-461a-8907-d3e0a505ce9a",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Usuário criado com ID e vínculos\", function () {",
+                  "    pm.expect(json.id).to.be.a(\"number\");",
+                  "    pm.expect(json.tipo).to.eql(\"AUTOR\");",
+                  "});",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set(\"usuarioId\", String(json.id));",
+                  "}",
+                  "if (json.email) {",
+                  "    pm.collectionVariables.set(\"usuarioEmail\", json.email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Cadastra um novo usuário `AUTOR` já com vínculos iniciais e armazena `usuarioId` e `usuarioEmail`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Prof. Carlos Eduardo {{runTag}}\",\n  \"email\": \"carlos.{{runTag}}@unifan.edu.br\",\n  \"senha\": \"123456\",\n  \"tipo\": \"AUTOR\",\n  \"cursoIds\": [\n    1\n  ],\n  \"disciplinaIds\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login com usuário recém-criado (captura usuarioToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b2c1c7d1-defe-4cce-bebb-2af482885cbd",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "    pm.collectionVariables.set(\"usuarioToken\", json.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Autentica com o usuário `{{usuarioId}}` recém-criado para obter `usuarioToken` (necessário para testar `PUT /usuarios/{id}` e `PATCH /redefinir-senha`, que exigem ser o próprio usuário).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{usuarioEmail}}\",\n  \"senha\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar usuário por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "517a7459-8ea9-4daa-9dbc-3dedbdf3fe4a",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"ID corresponde ao usuarioId solicitado\", function () {",
+                  "    pm.expect(String(json.id)).to.eql(pm.collectionVariables.get(\"usuarioId\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "Consulta usuário pelo ID (`ADMIN` ou próprio usuário).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar próprio usuário (Próprio Usuário)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "18e2632f-2df4-4643-aa76-42eed5121f61",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Nome atualizado com sucesso\", function () {",
+                  "    pm.expect(json.nome).to.include(\"Atualizado\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "Atualiza `nome` e `email` das próprias informações cadastrais. Mantém o mesmo `email` para preservar a validade do `usuarioToken` atual.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{usuarioToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Prof. Carlos Eduardo Silva (Atualizado)\",\n  \"email\": \"{{usuarioEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redefinir própria senha (Próprio Usuário)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "09f0398b-cd7d-4c2a-84f3-fd78028a3985",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Mensagem de confirmação presente\", function () {",
+                  "    pm.expect(json.mensagem).to.include(\"Senha redefinida\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{usuarioId}}/redefinir-senha",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuarioId}}",
+                "redefinir-senha"
+              ]
+            },
+            "description": "Redefine a própria senha informando `senhaAnterior` e `novaSenha` (mínimo de 6 caracteres).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{usuarioToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senhaAnterior\": \"123456\",\n  \"novaSenha\": \"NovaSenhaForte123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resetar senha de outro usuário para padrão (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "5418c868-5824-47a3-a7c9-1a3dc0514537",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Confirma reset para senha padrão\", function () {",
+                  "    pm.expect(json.mensagem).to.include(\"resetada\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{usuarioId}}/resetar-senha",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuarioId}}",
+                "resetar-senha"
+              ]
+            },
+            "description": "Reseta a senha de outro usuário para a senha padrão definida em `DEFAULT_RESET_PASSWORD` (`123456`). Exclusivo `ADMIN`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Associar usuário a curso (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c87851ba-9367-45b4-891e-1079dde7d28e",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Curso 2 associado ao usuário\", function () {",
+                  "    const ids = json.cursos.map(c => c.id);",
+                  "    pm.expect(ids).to.include(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{usuarioId}}/cursos/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuarioId}}",
+                "cursos",
+                "2"
+              ]
+            },
+            "description": "Associa o usuário `{{usuarioId}}` ao Curso ID `2` (ADS). Exclusivo `ADMIN`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remover usuário de curso (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "8013bb55-aa17-4e78-8c1a-c1932ac7af23",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Curso 2 desassociado do usuário\", function () {",
+                  "    const ids = json.cursos.map(c => c.id);",
+                  "    pm.expect(ids).to.not.include(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{usuarioId}}/cursos/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuarioId}}",
+                "cursos",
+                "2"
+              ]
+            },
+            "description": "Remove a associação entre `{{usuarioId}}` e o Curso ID `2`. Exclusivo `ADMIN`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Associar usuário a disciplina (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "64f80ee0-8d5f-4505-860b-4155e2cc6700",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Disciplina 2 associada ao usuário\", function () {",
+                  "    const ids = json.disciplinas.map(d => d.id);",
+                  "    pm.expect(ids).to.include(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{usuarioId}}/disciplinas/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuarioId}}",
+                "disciplinas",
+                "2"
+              ]
+            },
+            "description": "Associa o usuário `{{usuarioId}}` à Disciplina ID `2` (e automaticamente vincula o curso correspondente). Exclusivo `ADMIN`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remover usuário de disciplina (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "558739f8-c249-4960-9a13-e6760b5b3628",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Disciplina 2 desassociada do usuário\", function () {",
+                  "    const ids = json.disciplinas.map(d => d.id);",
+                  "    pm.expect(ids).to.not.include(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{usuarioId}}/disciplinas/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuarioId}}",
+                "disciplinas",
+                "2"
+              ]
+            },
+            "description": "Remove a associação entre `{{usuarioId}}` e a Disciplina ID `2`. Exclusivo `ADMIN`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar usuário temporário para exclusão (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "cac8fdf8-9319-4b9d-944f-a814c5283dbe",
+                "type": "text/javascript",
+                "exec": [
+                  "// Gera um sufixo numérico único para evitar conflito de nomes/e-mails em execuções repetidas",
+                  "const tag = String(Math.floor(10000 + Math.random() * 90000));",
+                  "pm.collectionVariables.set(\"runTag\", tag);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "56470d9e-db5a-4605-947a-21c0859522fc",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"usuarioId2\", String(json.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Cria um segundo usuário sem questões/avaliações (`usuarioId2`) especificamente para testar `DELETE /usuarios/{id}` sem afetar `usuarioId`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Usuário Temporário Exclusão {{runTag}}\",\n  \"email\": \"temp.delete.{{runTag}}@unifan.edu.br\",\n  \"senha\": \"123456\",\n  \"tipo\": \"AUTOR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir usuário (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "d4afc239-3e28-4982-9abf-1267b7424fe0",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK na exclusão\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Mensagem confirma remoção\", function () {",
+                  "    pm.expect(json.mensagem).to.include(\"removido com sucesso\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{usuarioId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuarioId2}}"
+              ]
+            },
+            "description": "Remove o usuário `{{usuarioId2}}` (permitido apenas se não possuir questões ou avaliações criadas).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Cursos",
+      "description": "Gestão de cursos (`/cursos`).\n\nValores reais do enum `FormatoAula`: `PRESENCIAL`, `EAD`, `SEMI-PRESENCIAL`.",
+      "item": [
+        {
+          "name": "Listar cursos (Paginado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a832a053-bbbb-45db-958c-367c7f5df6a0",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Retorna página de cursos\", function () {",
+                  "    pm.expect(json.content).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Lista todos os cursos paginados em disco (qualquer usuário autenticado)."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar curso (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "23d9aeee-3539-45d8-ae07-415507fc8135",
+                "type": "text/javascript",
+                "exec": [
+                  "// Gera um sufixo numérico único para evitar conflito de nomes/e-mails em execuções repetidas",
+                  "const tag = String(Math.floor(10000 + Math.random() * 90000));",
+                  "pm.collectionVariables.set(\"runTag\", tag);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "3177ed8a-1cf5-4daa-aabc-065f36976131",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Retorna ID e formatoAula SEMI-PRESENCIAL\", function () {",
+                  "    pm.expect(json.id).to.be.a(\"number\");",
+                  "    pm.expect(json.formatoAula).to.eql(\"SEMI-PRESENCIAL\");",
+                  "});",
+                  "if (json.id) { pm.collectionVariables.set(\"cursoId\", String(json.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos"
+              ]
+            },
+            "description": "Cria um novo curso (`PRESENCIAL`, `EAD` ou `SEMI-PRESENCIAL`) e salva automaticamente `cursoId`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ciência da Computação {{runTag}}\",\n  \"descricao\": \"Bacharelado em Ciência da Computação — UNIFAN\",\n  \"formatoAula\": \"SEMI-PRESENCIAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar curso por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "8f91075b-4024-426c-9e2e-4df9b925cfce",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"ID corresponde ao cursoId\", function () {",
+                  "    pm.expect(String(json.id)).to.eql(pm.collectionVariables.get(\"cursoId\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "{{cursoId}}"
+              ]
+            },
+            "description": "Consulta os detalhes do curso `{{cursoId}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar curso (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "70c2cff1-f198-4294-a174-6c2759c266d9",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato atualizado para EAD\", function () {",
+                  "    pm.expect(json.formatoAula).to.eql(\"EAD\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "{{cursoId}}"
+              ]
+            },
+            "description": "Atualiza o curso `{{cursoId}}` alterando descrição e modalidade para `EAD`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ciência da Computação Aplicada {{runTag}}\",\n  \"descricao\": \"Bacharelado atualizado com ênfase em Arquitetura de Software e IA\",\n  \"formatoAula\": \"EAD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar curso sem vínculos para exclusão (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "8a8815cc-b38c-47dd-b3a5-86cb23b2652a",
+                "type": "text/javascript",
+                "exec": [
+                  "// Gera um sufixo numérico único para evitar conflito de nomes/e-mails em execuções repetidas",
+                  "const tag = String(Math.floor(10000 + Math.random() * 90000));",
+                  "pm.collectionVariables.set(\"runTag\", tag);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "093b29ab-4f3f-443f-ac29-a4f882943a6e",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"cursoExclusaoId\", String(json.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos"
+              ]
+            },
+            "description": "Cria um curso auxiliar (`cursoExclusaoId`) sem disciplinas vinculadas para testar a exclusão mantendo `cursoId` disponível para as próximas pastas.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Curso Temporário Exclusão {{runTag}}\",\n  \"descricao\": \"Curso criado apenas para validar endpoint DELETE /cursos/{id}\",\n  \"formatoAula\": \"PRESENCIAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir curso sem vínculos (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a36f102b-74c9-4c79-b9a3-b24b8d9237ef",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Mensagem confirma remoção do curso\", function () {",
+                  "    pm.expect(json.mensagem).to.include(\"removido com sucesso\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoExclusaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "{{cursoExclusaoId}}"
+              ]
+            },
+            "description": "Remove o curso `{{cursoExclusaoId}}` (permitido apenas se não houver disciplinas, avaliações ou usuários vinculados).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Disciplinas",
+      "description": "Gestão de disciplinas (`/disciplinas`).\n\nValores reais do enum `TurnoDisciplina`: `VESPERTINO` e `NOTURNO`.",
+      "item": [
+        {
+          "name": "Listar todas as disciplinas (Paginado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "2144a588-d77b-4344-852c-b193b07ecb69",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Retorna lista paginada de disciplinas\", function () {",
+                  "    pm.expect(json.content).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disciplinas?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disciplinas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Lista todas as disciplinas com paginação SQL em disco."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar disciplina no cursoId (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "60342110-fc26-4a9a-a79d-c1c8f97b6af9",
+                "type": "text/javascript",
+                "exec": [
+                  "// Gera um sufixo numérico único para evitar conflito de nomes/e-mails em execuções repetidas",
+                  "const tag = String(Math.floor(10000 + Math.random() * 90000));",
+                  "pm.collectionVariables.set(\"runTag\", tag);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "991236d5-b652-40ff-999a-a89e1367dc68",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Disciplina criada com turno NOTURNO\", function () {",
+                  "    pm.expect(json.id).to.be.a(\"number\");",
+                  "    pm.expect(json.turno).to.eql(\"NOTURNO\");",
+                  "});",
+                  "if (json.id) { pm.collectionVariables.set(\"disciplinaId\", String(json.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disciplinas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disciplinas"
+              ]
+            },
+            "description": "Cria uma nova disciplina vinculada a `{{cursoId}}` e armazena `disciplinaId`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Arquitetura de Sistemas Distribuídos {{runTag}}\",\n  \"descricao\": \"APIs RESTful, microsserviços, segurança JWT e mensageria\",\n  \"cargaHoraria\": 80,\n  \"turno\": \"NOTURNO\",\n  \"cursoId\": {{cursoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Vincular AUTOR padrão à nova disciplina (Preparação ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "dc6843d7-be71-41ab-877c-38ea0190c350",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{autorId}}/disciplinas/{{disciplinaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{autorId}}",
+                "disciplinas",
+                "{{disciplinaId}}"
+              ]
+            },
+            "description": "Associa o docente `{{autorId}}` (`autor@unifan.edu.br`) à `{{disciplinaId}}` recém-criada, habilitando-o a elaborar questões e avaliações nela nas próximas pastas.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar disciplinas por curso (Paginado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "ddf9903b-9076-43ec-9f78-ff6293dffae9",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Retorna disciplinas do curso\", function () {",
+                  "    pm.expect(json.content).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disciplinas/curso/{{cursoId}}?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disciplinas",
+                "curso",
+                "{{cursoId}}"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Lista apenas as disciplinas pertencentes ao curso `{{cursoId}}` com paginação em disco."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disciplina por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "dcccfbbd-2e11-4ea0-8e55-36e02d9f350c",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"ID corresponde a disciplinaId\", function () {",
+                  "    pm.expect(String(json.id)).to.eql(pm.collectionVariables.get(\"disciplinaId\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disciplinas/{{disciplinaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disciplinas",
+                "{{disciplinaId}}"
+              ]
+            },
+            "description": "Consulta os detalhes da disciplina `{{disciplinaId}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar disciplina (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a3db7c49-270f-4547-bfa9-35c7df925937",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Carga horária e turno atualizados\", function () {",
+                  "    pm.expect(json.cargaHoraria).to.eql(100);",
+                  "    pm.expect(json.turno).to.eql(\"VESPERTINO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disciplinas/{{disciplinaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disciplinas",
+                "{{disciplinaId}}"
+              ]
+            },
+            "description": "Atualiza carga horária (`100`) e turno (`VESPERTINO`) da disciplina `{{disciplinaId}}`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Arquitetura de Sistemas Distribuídos {{runTag}}\",\n  \"descricao\": \"Ementa atualizada: APIs REST, segurança stateless JWT e observabilidade\",\n  \"cargaHoraria\": 100,\n  \"turno\": \"VESPERTINO\",\n  \"cursoId\": {{cursoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar disciplina sem vínculos para exclusão (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "037d1687-ffeb-4bc7-a282-e2ed83cfa4c1",
+                "type": "text/javascript",
+                "exec": [
+                  "// Gera um sufixo numérico único para evitar conflito de nomes/e-mails em execuções repetidas",
+                  "const tag = String(Math.floor(10000 + Math.random() * 90000));",
+                  "pm.collectionVariables.set(\"runTag\", tag);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "efd31daa-d584-475f-bab6-35afe6309f1a",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"disciplinaExclusaoId\", String(json.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disciplinas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disciplinas"
+              ]
+            },
+            "description": "Cria uma disciplina auxiliar (`disciplinaExclusaoId`) sem questões ou docentes associados.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Disciplina Temporária Exclusão {{runTag}}\",\n  \"descricao\": \"Criada para testar DELETE /disciplinas/{id}\",\n  \"cargaHoraria\": 40,\n  \"turno\": \"NOTURNO\",\n  \"cursoId\": {{cursoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir disciplina sem vínculos (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1cb4c5ca-aa5c-4d64-a6b3-245e1fc79c1e",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Confirma exclusão da disciplina\", function () {",
+                  "    pm.expect(json.mensagem).to.include(\"removida com sucesso\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disciplinas/{{disciplinaExclusaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disciplinas",
+                "{{disciplinaExclusaoId}}"
+              ]
+            },
+            "description": "Exclui a disciplina `{{disciplinaExclusaoId}}`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Questões",
+      "description": "Gestão do banco de questões (`/questoes`).\n\nRegras reais de `QuestaoService` e `QuestaoRequestDTO`:\n- `POST /questoes` exige **AUTOR vinculado à disciplina**.\n- `TipoQuestao`: `ABERTA` ou `MULTIPLA_ESCOLHA`.\n- `NivelDificuldade`: `FACIL`, `MEDIA` ou `DIFICIL`.\n- Em `MULTIPLA_ESCOLHA`, exige `quantidadeOpcoes >= 2`, lista `opcoes` de mesmo tamanho e `opcaoCorreta` (letra `A`, `B`, `C`... ou texto idêntico da alternativa).\n- O valor em pontos (`valorQuestao`) **não** fica na questão, mas sim na associação com a avaliação (`AvaliacaoQuestao`).",
+      "item": [
+        {
+          "name": "Criar questão ABERTA (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "104416ed-925e-4d42-8492-19fc8a4dd09f",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Questão ABERTA criada corretamente\", function () {",
+                  "    pm.expect(json.id).to.be.a(\"number\");",
+                  "    pm.expect(json.tipo).to.eql(\"ABERTA\");",
+                  "    pm.expect(json.opcoes).to.be.an(\"array\").that.is.empty;",
+                  "});",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set(\"questaoAbertaId\", String(json.id));",
+                  "    pm.collectionVariables.set(\"questaoId\", String(json.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes"
+              ]
+            },
+            "description": "Cadastra uma questão discursiva (`ABERTA`) na `{{disciplinaId}}` e salva `questaoAbertaId` e `questaoId`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ABERTA\",\n  \"nivelDificuldade\": \"DIFICIL\",\n  \"descricao\": \"Explique detalhadamente como o filtro JwtAuthenticationFilter valida requisições stateless no Spring Security e por que segredos nunca devem estar hardcoded no código-fonte.\",\n  \"disciplinaId\": {{disciplinaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar questão MULTIPLA_ESCOLHA (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "f6131348-6b26-4898-8c60-d68efbf309a4",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Questão MULTIPLA_ESCOLHA criada com 4 opções\", function () {",
+                  "    pm.expect(json.id).to.be.a(\"number\");",
+                  "    pm.expect(json.tipo).to.eql(\"MULTIPLA_ESCOLHA\");",
+                  "    pm.expect(json.quantidadeOpcoes).to.eql(4);",
+                  "    pm.expect(json.opcoes).to.have.lengthOf(4);",
+                  "    pm.expect(json.opcaoCorreta).to.eql(\"B\");",
+                  "});",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set(\"questaoMultiplaEscolhaId\", String(json.id));",
+                  "    pm.collectionVariables.set(\"questaoId\", String(json.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes"
+              ]
+            },
+            "description": "Cadastra uma questão objetiva (`MULTIPLA_ESCOLHA`) com 4 alternativas e gabarito `\"B\"`, salvando `questaoMultiplaEscolhaId` e `questaoId`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"MULTIPLA_ESCOLHA\",\n  \"nivelDificuldade\": \"MEDIA\",\n  \"descricao\": \"Qual anotação do Jakarta Bean Validation garante que um campo textual não seja nulo nem composto apenas por espaços em branco?\",\n  \"disciplinaId\": {{disciplinaId}},\n  \"quantidadeOpcoes\": 4,\n  \"opcoes\": [\n    \"@NotNull\",\n    \"@NotBlank\",\n    \"@Positive\",\n    \"@Transient\"\n  ],\n  \"opcaoCorreta\": \"B\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar questões por disciplina (Paginado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "0d9ba9d0-8f00-4756-a576-0a4c571366db",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Lista de questões da disciplina não está vazia\", function () {",
+                  "    pm.expect(json.content).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes/disciplina/{{disciplinaId}}?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes",
+                "disciplina",
+                "{{disciplinaId}}"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Lista paginada em disco das questões da `{{disciplinaId}}` (restrito a associados à disciplina ou `ADMIN`).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar questão por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "0ccfaad9-5507-4da4-981e-2222686993ca",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Retorna questão esperada\", function () {",
+                  "    pm.expect(String(json.id)).to.eql(pm.collectionVariables.get(\"questaoMultiplaEscolhaId\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes/{{questaoMultiplaEscolhaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes",
+                "{{questaoMultiplaEscolhaId}}"
+              ]
+            },
+            "description": "Consulta os detalhes da questão `{{questaoMultiplaEscolhaId}}`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar questão (AUTOR ou ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "f924374b-ef45-49d4-b548-6789a57c36c0",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Enunciado e dificuldade atualizados\", function () {",
+                  "    pm.expect(json.nivelDificuldade).to.eql(\"FACIL\");",
+                  "    pm.expect(json.descricao).to.include(\"(Revisada)\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes/{{questaoMultiplaEscolhaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes",
+                "{{questaoMultiplaEscolhaId}}"
+              ]
+            },
+            "description": "Atualiza enunciado, dificuldade e opções da questão `{{questaoMultiplaEscolhaId}}`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"MULTIPLA_ESCOLHA\",\n  \"nivelDificuldade\": \"FACIL\",\n  \"descricao\": \"(Revisada) Qual anotação do Jakarta Bean Validation garante que uma String não seja nula nem vazia após remover espaços?\",\n  \"disciplinaId\": {{disciplinaId}},\n  \"quantidadeOpcoes\": 4,\n  \"opcoes\": [\n    \"@NotNull\",\n    \"@NotBlank\",\n    \"@Positive\",\n    \"@Column\"\n  ],\n  \"opcaoCorreta\": \"B\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar questão auxiliar para exclusão (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "41635ed3-021c-4f19-9b51-26d05d663cfe",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"questaoExclusaoId\", String(json.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes"
+              ]
+            },
+            "description": "Cria `questaoExclusaoId` para testar remoção de questão sem remover `questaoAbertaId` nem `questaoMultiplaEscolhaId`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ABERTA\",\n  \"nivelDificuldade\": \"FACIL\",\n  \"descricao\": \"Questão temporária não vinculada a avaliações para validar DELETE /questoes/{id}.\",\n  \"disciplinaId\": {{disciplinaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir questão não utilizada em avaliações",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "457bce99-bc51-4373-8a32-9cbf92ffbd39",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Confirma exclusão da questão\", function () {",
+                  "    pm.expect(json.mensagem).to.include(\"removida com sucesso\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes/{{questaoExclusaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes",
+                "{{questaoExclusaoId}}"
+              ]
+            },
+            "description": "Remove a questão `{{questaoExclusaoId}}` (permitido ao próprio autor ou `ADMIN` desde que não associada a avaliações).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Avaliações",
+      "description": "Módulo central de gestão de avaliações (`/avaliacoes`), associação de questões e exportação em PDF.\n\nOs 12 valores reais do enum `TipoAvaliacao`:\n- `AV1`, `AV1-SEGUNDA-CHAMADA`, `AV1-ADAPTADA`, `AV1-ADAPTADA-SEGUNDA-CHAMADA`\n- `AV2`, `AV2-SEGUNDA-CHAMADA`, `AV2-ADAPTADA`, `AV2-ADAPTADA-SEGUNDA-CHAMADA`\n- `FINAL`, `FINAL-SEGUNDA-CHAMADA`, `FINAL-ADAPTADA`, `FINAL-ADAPTADA-SEGUNDA-CHAMADA`",
+      "item": [
+        {
+          "name": "Criar avaliação (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "5d208728-7144-4963-8878-e6ef848ec4cc",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Avaliação criada com ID e tipo AV2\", function () {",
+                  "    pm.expect(json.id).to.be.a(\"number\");",
+                  "    pm.expect(json.tipo).to.eql(\"AV2\");",
+                  "    pm.expect(json.valorAvaliacao).to.eql(10);",
+                  "});",
+                  "if (json.id) { pm.collectionVariables.set(\"avaliacaoId\", String(json.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes"
+              ]
+            },
+            "description": "Cria uma nova avaliação (`AV2`, valor `10.00`, 1 questão de múltipla escolha e 1 aberta) e salva `avaliacaoId`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cursoId\": {{cursoId}},\n  \"disciplinaId\": {{disciplinaId}},\n  \"semestre\": \"2026.2\",\n  \"docente\": \"Prof. Thiago de Lima Mariano\",\n  \"dataAvaliacao\": \"2026-12-15\",\n  \"tipo\": \"AV2\",\n  \"valorAvaliacao\": 10.00,\n  \"quantidadeQuestoesMultiplaEscolha\": 1,\n  \"quantidadeQuestoesAbertas\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Associar especificamente questões abertas (POST /questoes/abertas)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "e907a2b6-b400-4a15-9138-6999d0f57e55",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"1 questão aberta associada\", function () {",
+                  "    pm.expect(json.questoes).to.have.lengthOf(1);",
+                  "    pm.expect(json.questoes[0].tipo).to.eql(\"ABERTA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes/abertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}",
+                "questoes",
+                "abertas"
+              ]
+            },
+            "description": "Associa apenas as questões do tipo `ABERTA` (`4.00` pts) preservando eventuais questões de múltipla escolha.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questoes\": [\n    {\n      \"questaoId\": {{questaoAbertaId}},\n      \"valorQuestao\": 4.00\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Associar especificamente questões múltipla escolha (POST /questoes/multipla-escolha)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "9de0bc5d-368c-40f7-ab42-8dba5cfb5b00",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Total de 2 questões associadas somando 10 pontos\", function () {",
+                  "    pm.expect(json.questoes).to.have.lengthOf(2);",
+                  "    const soma = json.questoes.reduce((acc, q) => acc + q.valorQuestao, 0);",
+                  "    pm.expect(soma).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes/multipla-escolha",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}",
+                "questoes",
+                "multipla-escolha"
+              ]
+            },
+            "description": "Associa as questões `MULTIPLA_ESCOLHA` (`6.00` pts). Como a avaliação passa a ter todas as 2 questões exigidas, a API valida `4.00 + 6.00 == 10.00`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questoes\": [\n    {\n      \"questaoId\": {{questaoMultiplaEscolhaId}},\n      \"valorQuestao\": 6.00\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Associar todas as questões de uma vez (POST /questoes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "54c289bb-40da-4c13-9069-ba8d5ea1cef3",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Questões associadas com 5.00 pontos cada\", function () {",
+                  "    pm.expect(json.questoes).to.have.lengthOf(2);",
+                  "    pm.expect(json.questoes[0].valorQuestao).to.eql(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}",
+                "questoes"
+              ]
+            },
+            "description": "Substitui a associação completa da avaliação definindo `5.00` pts para cada questão (`5.00 + 5.00 = 10.00`).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questoes\": [\n    {\n      \"questaoId\": {{questaoMultiplaEscolhaId}},\n      \"valorQuestao\": 5.00\n    },\n    {\n      \"questaoId\": {{questaoAbertaId}},\n      \"valorQuestao\": 5.00\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Substituir associação completa de questões (PUT /questoes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a2c56d9e-9adc-4b6a-a8ee-8cdd06dbd4b1",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Valores atualizados para 4.50 e 5.50\", function () {",
+                  "    const soma = json.questoes.reduce((acc, q) => acc + q.valorQuestao, 0);",
+                  "    pm.expect(soma).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}",
+                "questoes"
+              ]
+            },
+            "description": "Atualiza via `PUT` a associação completa das questões (`4.50 + 5.50 = 10.00`).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questoes\": [\n    {\n      \"questaoId\": {{questaoMultiplaEscolhaId}},\n      \"valorQuestao\": 4.50\n    },\n    {\n      \"questaoId\": {{questaoAbertaId}},\n      \"valorQuestao\": 5.50\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar avaliação por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "0b8dcf31-d4cb-43f0-99cd-eb516b9bc205",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Retorna avaliação com questões associadas\", function () {",
+                  "    pm.expect(String(json.id)).to.eql(pm.collectionVariables.get(\"avaliacaoId\"));",
+                  "    pm.expect(json.questoes).to.be.an(\"array\").with.lengthOf(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}"
+              ]
+            },
+            "description": "Detalha o cabeçalho completo da avaliação e suas questões ordenadas (`ADMIN` ou próprio autor).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar avaliação (PUT /avaliacoes/{id})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b2af62a3-a51d-4f55-b2fa-e59db096ff7a",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Tipo alterado para AV2-SEGUNDA-CHAMADA\", function () {",
+                  "    pm.expect(json.tipo).to.eql(\"AV2-SEGUNDA-CHAMADA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}"
+              ]
+            },
+            "description": "Atualiza o tipo para `AV2-SEGUNDA-CHAMADA`, data e nome do docente mantendo a mesma disciplina (preservando as questões associadas).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cursoId\": {{cursoId}},\n  \"disciplinaId\": {{disciplinaId}},\n  \"semestre\": \"2026.2\",\n  \"docente\": \"Prof. Me. Thiago de Lima Mariano\",\n  \"dataAvaliacao\": \"2026-12-18\",\n  \"tipo\": \"AV2-SEGUNDA-CHAMADA\",\n  \"valorAvaliacao\": 10.00,\n  \"quantidadeQuestoesMultiplaEscolha\": 1,\n  \"quantidadeQuestoesAbertas\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar avaliações — Modo 1: Geral (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "2cd86104-654b-472b-b5a0-f5b5112e3f5d",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Retorna PageResponseDTO\", function () {",
+                  "    pm.expect(pm.response.json().content).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Listagem geral paginada em disco de todas as avaliações do sistema (exclusivo `ADMIN`).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar avaliações — Modo 2: Por Disciplina (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "35ae2297-ae04-4b7d-883f-699734cd763d",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Retorna avaliações da disciplina\", function () {",
+                  "    pm.expect(pm.response.json().content).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/disciplina/{{disciplinaId}}?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "disciplina",
+                "{{disciplinaId}}"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Listagem paginada de todas as avaliações da `{{disciplinaId}}` (exclusivo `ADMIN`).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar avaliações — Modo 3: Do Próprio Autor (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7dfe8916-bd34-4ee5-8bd7-b0fe0cc9f739",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Retorna avaliações do autor\", function () {",
+                  "    pm.expect(pm.response.json().content).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/autor?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "autor"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Retorna de forma paginada apenas as avaliações elaboradas pelo próprio autor autenticado.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar avaliações por ID do próprio autor (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "e2a38e69-bffd-4894-928f-098f1e3c73b6",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Retorna avaliações do autorId\", function () {",
+                  "    pm.expect(pm.response.json().content).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/autor/{{autorId}}?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "autor",
+                "{{autorId}}"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Consulta paginada via `/avaliacoes/autor/{autorId}` (permitida apenas quando `autorId` corresponde ao ID do próprio usuário autenticado).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar avaliações — Modo 4: Por Disciplina do Autor (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "941bc4b0-347a-493e-9705-e627588244e1",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Retorna avaliações da disciplina do autor\", function () {",
+                  "    pm.expect(pm.response.json().content).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/autor/disciplina/{{disciplinaId}}?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "autor",
+                "disciplina",
+                "{{disciplinaId}}"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Retorna de forma paginada as avaliações da `{{disciplinaId}}` das quais o usuário logado é autor.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gerar PDF da avaliação via GET (Próprio Autor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "bf3b28e2-38f4-4449-9b8b-0f9685e6c3a9",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type é application/pdf\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\");",
+                  "});",
+                  "pm.test(\"Header Content-Disposition contém nome do arquivo PDF\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"avaliacao-\");",
+                  "});",
+                  "pm.test(\"Corpo binário possui assinatura %PDF válida\", function () {",
+                  "    pm.expect(pm.response.text().substring(0, 8)).to.include(\"%PDF\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf, application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}/pdf?templateId={{templateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}",
+                "pdf"
+              ],
+              "query": [
+                {
+                  "key": "templateId",
+                  "value": "{{templateId}}",
+                  "description": "ID do template HTML cadastrado"
+                }
+              ]
+            },
+            "description": "**Resposta binária (`application/pdf`)**.\n\nGera o PDF da avaliação `{{avaliacaoId}}` aplicando o template `{{templateId}}` (permitido exclusivamente ao próprio autor da avaliação).\n\n> Dica no Postman: use **Send and Download** para salvar o arquivo `avaliacao-{{avaliacaoId}}.pdf` diretamente no disco.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gerar PDF da avaliação via POST JSON (Próprio Autor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c22ec1a0-53c5-4139-bcf2-5335f031b333",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type é application/pdf\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\");",
+                  "});",
+                  "pm.test(\"Corpo binário possui assinatura %PDF válida\", function () {",
+                  "    pm.expect(pm.response.text().substring(0, 8)).to.include(\"%PDF\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf, application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}",
+                "pdf"
+              ]
+            },
+            "description": "**Resposta binária (`application/pdf`)**.\n\nGera o PDF da avaliação enviando `GerarPdfRequestDTO` (`{\"templateId\": ...}`) no corpo JSON. Exclusivo ao próprio autor da avaliação.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"templateId\": {{templateId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar avaliação auxiliar para exclusão (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b5722fe2-42cc-493a-a0b1-bcbfb52bb6a9",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"avaliacaoExclusaoId\", String(json.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes"
+              ]
+            },
+            "description": "Cria uma avaliação auxiliar (`avaliacaoExclusaoId`) para testar `DELETE /avaliacoes/{id}` mantendo `avaliacaoId` disponível.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cursoId\": {{cursoId}},\n  \"disciplinaId\": {{disciplinaId}},\n  \"semestre\": \"2026.2\",\n  \"docente\": \"Prof. Thiago de Lima Mariano\",\n  \"dataAvaliacao\": \"2026-12-20\",\n  \"tipo\": \"FINAL\",\n  \"valorAvaliacao\": 10.00,\n  \"quantidadeQuestoesMultiplaEscolha\": 1,\n  \"quantidadeQuestoesAbertas\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir avaliação (AUTOR ou ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c51f4d45-df43-445d-b65c-a02bc4bd36cc",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Confirma remoção da avaliação\", function () {",
+                  "    pm.expect(json.mensagem).to.include(\"removida com sucesso\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoExclusaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoExclusaoId}}"
+              ]
+            },
+            "description": "Remove a avaliação `{{avaliacaoExclusaoId}}`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 - Templates",
+      "description": "Gestão de templates de PDF (`/templates`).\n\nArquivos HTML nativos disponíveis em `src/main/resources/templates/`:\n- `template-padrao.html`\n- `template-compacto.html`\n- `template-formal.html`",
+      "item": [
+        {
+          "name": "Listar templates (Paginado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "89484ecb-12a7-4a7c-8307-1ebfd85b1173",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Retorna templates cadastrados\", function () {",
+                  "    pm.expect(json.content).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/templates?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "Lista todos os templates cadastrados com paginação em disco (qualquer usuário autenticado)."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar template (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "33688e2a-4cbb-4306-b4f1-6eaadb0c0e84",
+                "type": "text/javascript",
+                "exec": [
+                  "// Gera um sufixo numérico único para evitar conflito de nomes/e-mails em execuções repetidas",
+                  "const tag = String(Math.floor(10000 + Math.random() * 90000));",
+                  "pm.collectionVariables.set(\"runTag\", tag);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "3727b2b4-cd2b-4c8c-bcaa-28ee06888fd0",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Template criado com ID\", function () {",
+                  "    pm.expect(json.id).to.be.a(\"number\");",
+                  "    pm.expect(json.nomeArquivo).to.eql(\"template-formal.html\");",
+                  "});",
+                  "if (json.id) { pm.collectionVariables.set(\"templateId\", String(json.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates"
+              ]
+            },
+            "description": "Cadastra um novo template apontando para `template-formal.html` e salva `templateId`. Exclusivo `ADMIN`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Template Formal Pós-Graduação {{runTag}}\",\n  \"nomeArquivo\": \"template-formal.html\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar template por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1a83b3c0-6f71-4756-ade1-c411f0d2d284",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"ID corresponde a templateId\", function () {",
+                  "    pm.expect(String(json.id)).to.eql(pm.collectionVariables.get(\"templateId\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/templates/{{templateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates",
+                "{{templateId}}"
+              ]
+            },
+            "description": "Consulta o template `{{templateId}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar template (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "39b292cd-a113-4116-a875-3910d4f0869a",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Arquivo atualizado para template-compacto.html\", function () {",
+                  "    pm.expect(json.nomeArquivo).to.eql(\"template-compacto.html\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/templates/{{templateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates",
+                "{{templateId}}"
+              ]
+            },
+            "description": "Atualiza o template `{{templateId}}` para utilizar `template-compacto.html`. Exclusivo `ADMIN`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Template Compacto Revisado {{runTag}}\",\n  \"nomeArquivo\": \"template-compacto.html\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gerar PDF usando o templateId recém-criado (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "50358db3-a16f-4abb-932e-4d9de62381b1",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK e PDF gerado com o novo template\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf, application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}/pdf?templateId={{templateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}",
+                "pdf"
+              ],
+              "query": [
+                {
+                  "key": "templateId",
+                  "value": "{{templateId}}"
+                }
+              ]
+            },
+            "description": "Valida a geração de PDF da `{{avaliacaoId}}` utilizando o `{{templateId}}` recém-criado e atualizado.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar template auxiliar para exclusão (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "bc21c89a-1da2-4e8d-93b7-02bd7d9f6db0",
+                "type": "text/javascript",
+                "exec": [
+                  "// Gera um sufixo numérico único para evitar conflito de nomes/e-mails em execuções repetidas",
+                  "const tag = String(Math.floor(10000 + Math.random() * 90000));",
+                  "pm.collectionVariables.set(\"runTag\", tag);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "c9c542be-cfea-48a6-8c6a-f58fbe411426",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"templateExclusaoId\", String(json.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates"
+              ]
+            },
+            "description": "Cria `templateExclusaoId` para testar `DELETE /templates/{id}` mantendo `templateId` ativo.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Template Temporário Exclusão {{runTag}}\",\n  \"nomeArquivo\": \"template-padrao.html\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir template (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "cf209ee9-784e-4e08-a4d3-06d584d66146",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Confirma exclusão do template\", function () {",
+                  "    pm.expect(json.mensagem).to.include(\"removido com sucesso\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/templates/{{templateExclusaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates",
+                "{{templateExclusaoId}}"
+              ]
+            },
+            "description": "Remove o template `{{templateExclusaoId}}`. Exclusivo `ADMIN`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 - Fluxo Completo E2E (18 Passos)",
+      "description": "Roteiro sequencial completo e autossuficiente (18 etapas) para executar no **Collection Runner** do início ao fim, encadeando automaticamente tokens e IDs.",
+      "item": [
+        {
+          "name": "01. Login ADMIN",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "b1c1842b-9e5e-4a0b-b012-92d372e347d2",
+                "type": "text/javascript",
+                "exec": [
+                  "// Gera um sufixo numérico único para evitar conflito de nomes/e-mails em execuções repetidas",
+                  "const tag = String(Math.floor(10000 + Math.random() * 90000));",
+                  "pm.collectionVariables.set(\"runTag\", tag);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "1d5bf86c-e30b-474d-a63c-8a8fef3e3172",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"01. Login ADMIN 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"adminToken\", j.token);",
+                  "pm.collectionVariables.set(\"token\", j.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@unifan.edu.br\",\n  \"senha\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02. Login AUTOR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "0306458f-01ed-4afc-a936-59857ea5f32d",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"02. Login AUTOR 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"autorToken\", j.token);",
+                  "pm.collectionVariables.set(\"autorId\", String(j.id));",
+                  "pm.collectionVariables.set(\"token\", j.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"autor@unifan.edu.br\",\n  \"senha\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03. Criar curso (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "23db6aeb-a7a0-436b-93c9-1a9a7de2bc8f",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"03. Curso criado 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"cursoId\", String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Sistemas de Informação E2E {{runTag}}\",\n  \"descricao\": \"Fluxo integrado E2E no Postman\",\n  \"formatoAula\": \"PRESENCIAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04. Criar disciplina (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "03171b92-36a9-4902-97aa-f13ba4592059",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"04. Disciplina criada 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"disciplinaId\", String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disciplinas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disciplinas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Engenharia de APIs E2E {{runTag}}\",\n  \"descricao\": \"Disciplina do fluxo completo\",\n  \"cargaHoraria\": 60,\n  \"turno\": \"NOTURNO\",\n  \"cursoId\": {{cursoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05. Associar autor ao curso (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c178c952-758d-4adc-9981-0baf9fe39d39",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"05. Autor associado ao curso 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{autorId}}/cursos/{{cursoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{autorId}}",
+                "cursos",
+                "{{cursoId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06. Associar autor à disciplina (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a08d0e57-f3fb-4dda-846c-5afa2ed6e9fb",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"06. Autor associado à disciplina 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{autorId}}/disciplinas/{{disciplinaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{autorId}}",
+                "disciplinas",
+                "{{disciplinaId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07. Criar questão aberta (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "275fba8a-9353-4944-80f3-a334651a7046",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"07. Questão aberta criada 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"questaoAbertaId\", String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ABERTA\",\n  \"nivelDificuldade\": \"MEDIA\",\n  \"descricao\": \"Explique o padrão arquitetural MVC aplicado em APIs RESTful com Spring Boot.\",\n  \"disciplinaId\": {{disciplinaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08. Criar questão de múltipla escolha (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "d54e30c8-a3ec-494a-8cb7-aa85b3eb2898",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"08. Questão múltipla escolha criada 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"questaoMultiplaEscolhaId\", String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"MULTIPLA_ESCOLHA\",\n  \"nivelDificuldade\": \"FACIL\",\n  \"descricao\": \"Qual verbo HTTP é semanticamente indicado para atualização parcial de um recurso (como redefinição de senha)?\",\n  \"disciplinaId\": {{disciplinaId}},\n  \"quantidadeOpcoes\": 4,\n  \"opcoes\": [\"GET\", \"DELETE\", \"PATCH\", \"OPTIONS\"],\n  \"opcaoCorreta\": \"C\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09. Criar template de PDF (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "77d63cf0-452d-4cd7-8b9c-71be2622c51a",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"09. Template criado 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"templateId\", String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Template E2E UNIFAN {{runTag}}\",\n  \"nomeArquivo\": \"template-padrao.html\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10. Criar avaliação (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b4ff9415-76c5-4cda-a00a-81a7fa3a1b7d",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"10. Avaliação criada 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"avaliacaoId\", String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cursoId\": {{cursoId}},\n  \"disciplinaId\": {{disciplinaId}},\n  \"semestre\": \"2026.2\",\n  \"docente\": \"Prof. Thiago de Lima Mariano\",\n  \"dataAvaliacao\": \"2026-12-12\",\n  \"tipo\": \"AV1\",\n  \"valorAvaliacao\": 10.00,\n  \"quantidadeQuestoesMultiplaEscolha\": 1,\n  \"quantidadeQuestoesAbertas\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11. Associar questão aberta (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1a34f7c9-4b78-43d9-80e1-51f344b843d8",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"11. Questão aberta associada 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes/abertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}",
+                "questoes",
+                "abertas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questoes\": [\n    { \"questaoId\": {{questaoAbertaId}}, \"valorQuestao\": 6.00 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12. Associar questão de múltipla escolha (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "68679560-f924-42e7-8a21-c191418ecb8f",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"12. Questão múltipla escolha associada 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Avaliação agora possui 2 questões\", () => pm.expect(pm.response.json().questoes).to.have.lengthOf(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes/multipla-escolha",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}",
+                "questoes",
+                "multipla-escolha"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questoes\": [\n    { \"questaoId\": {{questaoMultiplaEscolhaId}}, \"valorQuestao\": 4.00 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13. Consultar avaliação completa (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "91dcd41c-8603-47af-ae2a-0f58a7d48614",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"13. Consulta avaliação 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14. Listar avaliações do autor (Paginado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "27fccc17-d19e-4713-834f-9bc8c118fc57",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"14. Lista avaliações do autor 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/autor?page={{page}}&size={{size}}&sort={{sort}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "autor"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "description": "Índice da página (base 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "{{size}}",
+                  "description": "Quantidade de registros por página"
+                },
+                {
+                  "key": "sort",
+                  "value": "{{sort}}",
+                  "description": "Campo e direção de ordenação (ex: id,asc)"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "15. Gerar PDF da avaliação (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "10e72abc-1c37-4a6d-bde7-dfd84be74eb2",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"15. PDF gerado com sucesso 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"15. Content-Type application/pdf\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf, application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}/pdf?templateId={{templateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}",
+                "pdf"
+              ],
+              "query": [
+                {
+                  "key": "templateId",
+                  "value": "{{templateId}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "16. Atualizar questão (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "64bb0417-6a82-40b9-895e-780c09a250c9",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"16. Questão atualizada 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes/{{questaoAbertaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes",
+                "{{questaoAbertaId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ABERTA\",\n  \"nivelDificuldade\": \"DIFICIL\",\n  \"descricao\": \"Explique o padrão arquitetural MVC em APIs RESTful e o papel dos DTOs na segurança de dados.\",\n  \"disciplinaId\": {{disciplinaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "17. Atualizar avaliação (AUTOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "caa2f862-c333-4eda-b598-d12ac47c41e8",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"17. Avaliação atualizada 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tipo alterado para AV1-ADAPTADA\", () => pm.expect(pm.response.json().tipo).to.eql(\"AV1-ADAPTADA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cursoId\": {{cursoId}},\n  \"disciplinaId\": {{disciplinaId}},\n  \"semestre\": \"2026.2\",\n  \"docente\": \"Prof. Thiago de Lima Mariano\",\n  \"dataAvaliacao\": \"2026-12-14\",\n  \"tipo\": \"AV1-ADAPTADA\",\n  \"valorAvaliacao\": 10.00,\n  \"quantidadeQuestoesMultiplaEscolha\": 1,\n  \"quantidadeQuestoesAbertas\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "18. Consultar dados atualizados da avaliação",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1463a23c-b6bc-4384-9fd3-2000522a144b",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"18. Dados finais conferidos 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Questões permanecem associadas após atualização\", () => pm.expect(j.questoes).to.have.lengthOf(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/{{avaliacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "{{avaliacaoId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 - Testes de Autorização e Regras (401, 403 e 400)",
+      "description": "Cenários negativos separados para validar que o Spring Security e a camada `Service` bloqueiam acessos indevidos com JSON `StandardError` (`401 Unauthorized`, `403 Forbidden` e `400 Bad Request`).",
+      "item": [
+        {
+          "name": "[401] Acessar endpoint protegido sem token JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1a7179c5-f9cf-4a8b-925d-8a64a3778340",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retorna 401 Unauthorized\", function () { pm.response.to.have.status(401); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Estrutura StandardError presente\", function () {",
+                  "    pm.expect(json.status).to.eql(401);",
+                  "    pm.expect(json.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos"
+              ]
+            },
+            "description": "Verifica que requisições sem header `Authorization: Bearer` recebem `401 Unauthorized` em JSON (`JwtAuthenticationEntryPoint`).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[401] Login com senha incorreta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "2c741e82-dd4f-4a9f-a85d-c52e4e71d5be",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retorna 401 Unauthorized\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Verifica que credenciais inválidas retornam `401 Unauthorized`.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@unifan.edu.br\",\n  \"senha\": \"senha-incorreta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[403] AUTOR tentando acessar listagem geral de usuários (exclusivo ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "37e82875-5f3b-40ff-a3cc-dce91e85a5e0",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retorna 403 Forbidden\", function () { pm.response.to.have.status(403); });",
+                  "pm.expect(pm.response.json().status).to.eql(403);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Verifica que um `AUTOR` recebe `403 Forbidden` ao tentar listar todos os usuários.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[403] AUTOR tentando criar curso (exclusivo ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "42e40765-6e4d-4755-b002-f34b9de873ed",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retorna 403 Forbidden\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos"
+              ]
+            },
+            "description": "Verifica que `AUTOR` não pode cadastrar cursos (`403 Forbidden`).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Curso Não Autorizado\",\n  \"descricao\": \"Tentativa por AUTOR\",\n  \"formatoAula\": \"PRESENCIAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[403] ADMIN tentando alterar dados cadastrais de outro usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1609f4f4-c504-4c06-8fd9-6ae798534359",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retorna 403 Forbidden\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{autorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{autorId}}"
+              ]
+            },
+            "description": "Valida a regra de que **apenas o próprio usuário** pode editar seu nome e e-mail (`PUT /usuarios/{id}`).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Tentativa Indevida pelo Admin\",\n  \"email\": \"autor@unifan.edu.br\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[403] AUTOR tentando acessar questões de disciplina à qual não está associado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "26f1077c-af8b-4d10-8b83-522725d6acaf",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retorna 403 Forbidden\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes/disciplina/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes",
+                "disciplina",
+                "1"
+              ]
+            },
+            "description": "Usa `autor2Token` (`mariana@unifan.edu.br`, associada apenas à disciplina `2`) tentando listar questões da disciplina `1` (`403 Forbidden`).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autor2Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[403] Outro AUTOR tentando excluir avaliação de terceiro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "81e01cf0-091c-4781-b225-92dacc310e77",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retorna 403 Forbidden\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "1"
+              ]
+            },
+            "description": "Usa `autor2Token` tentando excluir a Avaliação `1` (cujo autor é `autor@unifan.edu.br`). Deve retornar `403 Forbidden`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autor2Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[403] ADMIN tentando gerar PDF de avaliação (exclusivo do próprio Autor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "da895684-b6e8-45e5-aa6f-93e32e134185",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retorna 403 Forbidden para ADMIN gerando PDF\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf, application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avaliacoes/1/pdf?templateId=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avaliacoes",
+                "1",
+                "pdf"
+              ],
+              "query": [
+                {
+                  "key": "templateId",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Valida a regra de negócio de `AvaliacaoService.gerarPdf`: nem mesmo `ADMIN` pode gerar o PDF se não for o próprio autor da avaliação (`403 Forbidden`).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[400] Bloqueio de exclusão de questão já associada a avaliação",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "61c57347-35a6-42dd-a09a-8a8a093e729e",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retorna 400 Bad Request (integridade referencial)\", function () { pm.response.to.have.status(400); });",
+                  "pm.expect(pm.response.json().message).to.include(\"avaliação\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questoes/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questoes",
+                "1"
+              ]
+            },
+            "description": "Tenta remover a Questão `1` (já associada à Avaliação `1` no seed inicial), validando `400 Bad Request` (`BusinessException`).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{autorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
